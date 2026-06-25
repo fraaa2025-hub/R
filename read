@@ -1,0 +1,41 @@
+############################################################
+# 01_Read_and_Filter.R
+# Read RNA-seq count data and filter lowly expressed genes
+############################################################
+
+# Install packages (Run only once)
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+BiocManager::install("edgeR")
+
+# Load library
+library(edgeR)
+
+# Read count matrix
+rawdata <- read.table("counts.txt",
+                      header = TRUE,
+                      row.names = 1)
+
+# Read design file
+design <- read.table("design.txt",
+                     header = TRUE,
+                     sep = "\t",
+                     row.names = 1)
+
+# Create group factor
+group <- factor(design$Group)
+
+# Create DGEList
+y <- DGEList(counts = rawdata,
+             group = group)
+
+# Filter lowly expressed genes
+keep <- rowSums(cpm(y) > 2) >= 3
+
+table(keep)
+
+y <- y[keep, ,
+       keep.lib.sizes = FALSE]
+
+dim(y)
